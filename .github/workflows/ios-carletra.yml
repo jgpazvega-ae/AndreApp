@@ -1,0 +1,38 @@
+name: App iOS "Letra"
+
+# Compila el instalador (.ipa sin firmar) de ios/CarLetra. Se firma al instalarlo, con el Apple ID de cada quien.
+on:
+  pull_request:
+    paths: ["ios/**", ".github/workflows/ios-carletra.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ipa:
+    name: Compilar instalador
+    runs-on: macos-26
+    defaults:
+      run:
+        working-directory: ios/CarLetra
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pruebas del lector de letras
+        run: swiftc Shared/LRC.swift Tests/main.swift -o "$RUNNER_TEMP/lrc-tests" && "$RUNNER_TEMP/lrc-tests"
+      - run: brew install xcodegen
+      - run: xcodegen generate
+      - name: Compilar
+        run: >
+          xcodebuild -project CarLetra.xcodeproj -scheme CarLetra -configuration Release -sdk iphoneos
+          -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+      - name: Empaquetar
+        run: |
+          mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/CarLetra.app Payload/
+          zip -qry CarLetra.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CarLetra-ipa
+          path: ios/CarLetra/CarLetra.ipa
+          if-no-files-found: error
