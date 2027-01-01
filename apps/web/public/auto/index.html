@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="es-MX">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <!-- Sin conexiones de datos: las fotos del usuario no pueden salir del teléfono. -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; img-src 'self' blob: data:; connect-src 'none'; form-action 'none'; base-uri 'none'"
+    />
+    <meta name="theme-color" content="#101418" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Mi Auto" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="icon-180.png" />
+    <link rel="icon" type="image/png" href="icon-180.png" />
+    <link rel="stylesheet" href="auto.css" />
+    <title>Mi Auto en CarPlay</title>
+  </head>
+  <body>
+    <main>
+      <h1>Mi Auto en CarPlay</h1>
+      <p class="sub">Crea la tarjeta de tu vehículo. Tu foto no sale de este teléfono.</p>
+
+      <canvas id="card" width="1080" height="1080" aria-label="Vista previa de la tarjeta"></canvas>
+
+      <label for="vehicle">Vehículo</label>
+      <select id="vehicle"></select>
+
+      <label for="name">Nombre en la tarjeta</label>
+      <input id="name" type="text" maxlength="32" autocomplete="off" />
+
+      <label for="photo">Foto de tu auto</label>
+      <input id="photo" type="file" accept="image/*" />
+
+      <div id="adjust">
+        <label for="zoom">Acercar</label>
+        <input id="zoom" type="range" min="1" max="3" step="0.01" />
+        <label for="x">Mover a los lados</label>
+        <input id="x" type="range" min="-1" max="1" step="0.01" />
+        <label for="y">Mover arriba y abajo</label>
+        <input id="y" type="range" min="-1" max="1" step="0.01" />
+      </div>
+
+      <label for="color">Color de fondo</label>
+      <input id="color" type="color" />
+
+      <button id="save" type="button">Guardar en Fotos</button>
+      <p id="status" role="status"></p>
+
+      <h2>Ponerla en CarPlay (iOS 26 o posterior)</h2>
+      <ol>
+        <li>Toca <b>Guardar en Fotos</b> y elige <b>Guardar imagen</b>.</li>
+        <li>En la app Fotos, crea un álbum llamado <b>Mi Auto</b> y agrega la tarjeta.</li>
+        <li>En el iPhone: <b>Ajustes → General → CarPlay → tu auto → Widgets</b>.</li>
+        <li>Agrega el widget <b>Fotos</b>, toca la <b>i</b> y elige el álbum <b>Mi Auto</b>.</li>
+      </ol>
+      <p class="sub">
+        Si el widget Fotos no aparece, revisa que la app Fotos no esté bloqueada con Face ID. Con varias tarjetas en el
+        álbum, el iPhone las va alternando; deja una sola para ver siempre la misma.
+      </p>
+
+      <h2>Instalar en tu iPhone</h2>
+      <p>En Safari toca <b>Compartir → Agregar a pantalla de inicio</b>.</p>
+    </main>
+    <script src="auto.js" defer></script>
+  </body>
+</html>
