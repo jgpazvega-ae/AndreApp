@@ -66,3 +66,21 @@ button {
 li {
   margin-bottom: 8px;
 }
+.row {
+  display: flex;
+  gap: 8px;
+}
+button.secondary {
+  margin-top: 12px;
+  padding: 10px;
+  border: 1px solid #333c47;
+  background: #1a2027;
+  color: inherit;
+}
+details {
+  margin-top: 12px;
+  font-size: 0.9rem;
+}
+[hidden] {
+  display: none !important;
+}

@@ -30,8 +30,26 @@
       <label for="name">Nombre en la tarjeta</label>
       <input id="name" type="text" maxlength="32" autocomplete="off" />
 
+      <div class="row">
+        <button id="add" type="button" class="secondary">Agregar otro auto</button>
+        <button id="remove" type="button" class="secondary" hidden>Quitar este auto</button>
+      </div>
+
       <label for="photo">Foto de tu auto</label>
       <input id="photo" type="file" accept="image/*" />
+
+      <button id="paste" type="button" class="secondary">Pegar recorte del auto</button>
+      <details>
+        <summary>Cómo recortar tu auto del fondo (queda mucho mejor)</summary>
+        <ol>
+          <li>Abre la foto en la app <b>Fotos</b> y mantén el dedo sobre el auto hasta que brille su contorno.</li>
+          <li>Toca <b>Copiar</b>.</li>
+          <li>Regresa aquí, toca <b>Pegar recorte del auto</b> y acepta <b>Pegar</b>.</li>
+        </ol>
+        <p class="sub">
+          Lo hace tu iPhone, sin subir la foto a ningún lado. Funciona mejor con el auto completo y de lado.
+        </p>
+      </details>
 
       <div id="adjust">
         <label for="zoom">Acercar</label>
@@ -62,6 +80,10 @@
 
       <h2>Instalar en tu iPhone</h2>
       <p>En Safari toca <b>Compartir → Agregar a pantalla de inicio</b>.</p>
+      <p class="sub">
+        Hazlo <b>antes</b> de cargar tus fotos: la app instalada guarda sus datos aparte de Safari. Después funciona sin
+        internet.
+      </p>
     </main>
     <script src="auto.js" defer></script>
   </body>

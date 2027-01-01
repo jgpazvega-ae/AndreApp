@@ -24,7 +24,7 @@ export default tseslint.config(
   {
     // Páginas estáticas que se publican tal cual, sin pasar por Vite.
     files: ["apps/web/public/**/*.js"],
-    languageOptions: { globals: globals.browser },
+    languageOptions: { globals: { ...globals.browser, ...globals.serviceworker } },
   },
   {
     files: ["**/*.{ts,tsx}"],

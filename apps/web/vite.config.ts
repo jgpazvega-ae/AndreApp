@@ -55,7 +55,9 @@ export default defineConfig({
         // Precarga solo el shell de la app; los assets de audio/idioma se
         // cachean bajo demanda (PLAN.md §2: cuota de almacenamiento ajustada en iOS).
         globPatterns: ["**/*.{js,css,html,svg}"],
-        // "Mi Auto" (public/auto) es una página aparte: sin esto, el Service Worker
+        // "Mi Auto" (public/auto) tiene su propio Service Worker: no se precarga aquí.
+        globIgnores: ["**/node_modules/**/*", "auto/**"],
+        // Además es una página aparte: sin esto, el Service Worker
         // respondería esa navegación con la app de juegos.
         navigateFallbackDenylist: [/\/auto(\/|$)/],
         runtimeCaching: [
