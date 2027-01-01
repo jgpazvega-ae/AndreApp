@@ -2,6 +2,9 @@ import { expect, test, type Page } from "@playwright/test";
 
 const title = (page: Page) => page.getByRole("heading", { name: "Mi Auto en CarPlay" });
 
+/* Esperar el control del Service Worker en vez de recargar: la app de juegos puede recargarse sola al activarse. */
+const controlled = (page: Page) => page.waitForFunction(() => navigator.serviceWorker.controller !== null);
+
 /** PNG con un rectángulo sobre fondo transparente (o a pantalla completa). */
 async function png(page: Page, transparent: boolean): Promise<Buffer> {
   const dataUrl = await page.evaluate((clear) => {
@@ -18,11 +21,13 @@ async function png(page: Page, transparent: boolean): Promise<Buffer> {
 }
 
 test("carga como página aparte, aun con el Service Worker de los juegos activo, y recuerda el nombre", async ({
-  page,
+  context,
 }) => {
-  await page.goto("./");
-  await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined));
-  await page.reload();
+  const games = await context.newPage();
+  await games.goto("./");
+  await controlled(games);
+  /* En otra pestaña: una recarga de la app de juegos no puede interrumpir esta navegación. */
+  const page = await context.newPage();
 
   await page.goto("./auto/");
   await expect(title(page)).toBeVisible();
@@ -65,8 +70,7 @@ test("permite agregar y quitar autos propios", async ({ page }) => {
 
 test("abre sin internet", async ({ page, context }) => {
   await page.goto("./auto/");
-  await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined));
-  await page.reload();
+  await controlled(page);
   await context.setOffline(true);
   await page.reload();
   await expect(title(page)).toBeVisible();
