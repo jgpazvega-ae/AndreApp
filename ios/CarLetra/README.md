@@ -28,7 +28,8 @@ misma red Wi-Fi.
 1. Abre **Letra**, toca **Iniciar** y permite el acceso a Apple Music y las actividades en vivo.
 2. Pon música y conecta CarPlay. La letra aparece en el Dashboard.
 3. Si va adelantada o atrasada, ajusta **Adelantar letra**.
-4. Opcional: en **Atajos → Automatización → CarPlay → Al conectarse**, agrega la acción **Iniciar letra**.
+4. Opcional: en **Atajos → Automatización → CarPlay**, agrega **Iniciar letra** al conectarse y **Detener letra** al
+   desconectarse. Sin música durante 30 minutos, la app se detiene sola.
 
 No cierres la app deslizándola hacia arriba: se detiene la letra.
 

@@ -16,20 +16,23 @@ enum LyricsService {
 
     /// Devuelve `[]` si no hay letra sincronizada; lanza un error si no se pudo preguntar.
     static func lines(for song: Song) async throws -> [LyricLine] {
-        let exact: Entry? = try await request("get", [
-            "track_name": song.title,
-            "artist_name": song.artist,
-            "album_name": song.album,
-            "duration": String(Int(song.duration.rounded())),
-        ])
-        if let synced = exact?.syncedLyrics { return LRC.parse(synced) }
-
-        let found: [Entry]? = try await request("search", ["track_name": song.title, "artist_name": song.artist])
-        // Otra versión de la canción (en vivo, remix) quedaría desfasada: la duración tiene que coincidir.
-        let match = found?.first { entry in
-            entry.syncedLyrics != nil && abs((entry.duration ?? 0) - song.duration) <= 3
+        // La búsqueda exacta exige todos los datos; con archivos propios o radio pueden faltar.
+        if !song.artist.isEmpty, !song.album.isEmpty, (1...3600).contains(song.duration) {
+            let exact: Entry? = try await request("get", [
+                "track_name": song.title,
+                "artist_name": song.artist,
+                "album_name": song.album,
+                "duration": String(Int(song.duration.rounded())),
+            ])
+            if let synced = exact?.syncedLyrics { return LRC.parse(synced) }
         }
-        return match?.syncedLyrics.map(LRC.parse) ?? []
+
+        var query = ["track_name": song.title]
+        if !song.artist.isEmpty { query["artist_name"] = song.artist }
+        let found: [Entry] = try await request("search", query) ?? []
+        let synced = found.filter { $0.syncedLyrics != nil }
+        let best = LRC.closest(synced.map { $0.duration ?? 0 }, to: song.duration)
+        return best.flatMap { synced[$0].syncedLyrics }.map(LRC.parse) ?? []
     }
 
     private static func request<T: Decodable>(_ path: String, _ query: [String: String]) async throws -> T? {
@@ -43,7 +46,8 @@ enum LyricsService {
         let (data, response) = try await URLSession.shared.data(for: request)
         switch (response as? HTTPURLResponse)?.statusCode {
         case 200: return try JSONDecoder().decode(T.self, from: data)
-        case 404: return nil
+        // 400: el servidor no acepta esos datos; reintentar daría lo mismo.
+        case 400, 404: return nil
         default: throw URLError(.badServerResponse)
         }
     }

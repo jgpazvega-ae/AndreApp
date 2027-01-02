@@ -20,6 +20,17 @@ struct StartLyricsIntent: AppIntent {
     }
 }
 
+/// Para la automatización "Al desconectar CarPlay".
+struct StopLyricsIntent: AppIntent {
+    static let title: LocalizedStringResource = "Detener letra"
+
+    @MainActor
+    func perform() async throws -> some IntentResult {
+        Player.shared.stop()
+        return .result()
+    }
+}
+
 struct CarLetraShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
         AppShortcut(
@@ -28,11 +39,18 @@ struct CarLetraShortcuts: AppShortcutsProvider {
             shortTitle: "Iniciar letra",
             systemImageName: "music.note"
         )
+        AppShortcut(
+            intent: StopLyricsIntent(),
+            phrases: ["Detener \(.applicationName)"],
+            shortTitle: "Detener letra",
+            systemImageName: "stop.circle"
+        )
     }
 }
 
 struct ContentView: View {
     @State private var player = Player.shared
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         VStack(spacing: 24) {
@@ -61,5 +79,8 @@ struct ContentView: View {
         .multilineTextAlignment(.center)
         .padding()
         .preferredColorScheme(.dark)
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { Task { await player.resume() } }
+        }
     }
 }

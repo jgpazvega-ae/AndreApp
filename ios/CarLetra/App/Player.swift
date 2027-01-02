@@ -26,6 +26,11 @@ final class Player {
     @ObservationIgnored private var cache: [Song: [LyricLine]] = [:]
     @ObservationIgnored private var message = ""
     @ObservationIgnored private var search: Task<Void, Never>?
+    @ObservationIgnored private var showing = false
+    @ObservationIgnored private var lastPlayed = Date()
+
+    /// Sin música por este tiempo se detiene sola, para no gastar batería después de bajar del auto.
+    private static let idleLimit: TimeInterval = 30 * 60
 
     func start() async {
         let status = await withCheckedContinuation { continuation in
@@ -35,6 +40,7 @@ final class Player {
             problem = "Activa el acceso a Apple Music en Ajustes → Letra."
             return
         }
+        lastPlayed = Date()
         if !running {
             running = true
             music.beginGeneratingPlaybackNotifications()
@@ -46,6 +52,11 @@ final class Player {
         }
         await showActivity()
         tick()
+    }
+
+    /// Al volver a la app: la tarjeta pudo haberse cerrado (la quitó el usuario o iOS tras varias horas).
+    func resume() async {
+        if running { await showActivity() }
     }
 
     func stop() {
@@ -63,7 +74,10 @@ final class Player {
 
     /// Crea la tarjeta. iOS solo lo permite con la app abierta en primer plano.
     private func showActivity() async {
-        if activity?.activityState == .active { return }
+        // El botón y el atajo pueden llamar a la vez: sin esto quedarían dos tarjetas.
+        if showing || activity?.activityState == .active { return }
+        showing = true
+        defer { showing = false }
         for old in Activity<LyricsAttributes>.activities {
             await old.end(nil, dismissalPolicy: .immediate)
         }
@@ -76,6 +90,12 @@ final class Player {
     }
 
     private func tick() {
+        if music.playbackState == .playing {
+            lastPlayed = Date()
+        } else if Date().timeIntervalSince(lastPlayed) > Self.idleLimit {
+            stop()
+            return
+        }
         keepAlive.ensureRunning()
         let item = music.nowPlayingItem
         let current = item.flatMap { item in

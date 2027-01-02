@@ -25,6 +25,14 @@ enum LRC {
         return lines.sorted { $0.time < $1.time }
     }
 
+    /// De varias versiones de una canción, la de duración más parecida. Otra versión (en vivo, remix) quedaría
+    /// desfasada, así que más de 3 segundos de diferencia no sirve. Sin duración conocida, la primera.
+    static func closest(_ durations: [TimeInterval], to duration: TimeInterval) -> Int? {
+        guard duration > 0 else { return durations.isEmpty ? nil : 0 }
+        let best = durations.indices.min { abs(durations[$0] - duration) < abs(durations[$1] - duration) }
+        return best.flatMap { abs(durations[$0] - duration) <= 3 ? $0 : nil }
+    }
+
     /// Índice de la línea que se está cantando, o `nil` antes de la primera.
     static func index(at time: TimeInterval, in lines: [LyricLine]) -> Int? {
         lines.lastIndex { $0.time <= time }

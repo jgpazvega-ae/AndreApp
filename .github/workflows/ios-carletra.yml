@@ -22,6 +22,25 @@ jobs:
         run: swiftc Shared/LRC.swift Tests/main.swift -o "$RUNNER_TEMP/lrc-tests" && "$RUNNER_TEMP/lrc-tests"
       - run: brew install xcodegen
       - run: xcodegen generate
+      # Arranca la app en un iPhone simulado: compilar no garantiza que abra sin cerrarse.
+      - name: Abrir en el simulador
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c 'import json,sys
+          d = json.load(sys.stdin)["devices"]
+          print(next(x["udid"] for k, v in sorted(d.items(), reverse=True) if "iOS-26" in k for x in v if "iPhone" in x["name"]))')
+          xcodebuild -project CarLetra.xcodeproj -scheme CarLetra -sdk iphonesimulator -destination "id=$UDID" \
+            -derivedDataPath build-sim -quiet build
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl install "$UDID" build-sim/Build/Products/Debug-iphonesimulator/CarLetra.app
+          xcrun simctl launch "$UDID" mx.andreapp.CarLetra
+          sleep 15
+          xcrun simctl spawn "$UDID" launchctl list | grep mx.andreapp.CarLetra
+          xcrun simctl io "$UDID" screenshot "$RUNNER_TEMP/pantalla.png"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CarLetra-pantalla
+          path: ${{ runner.temp }}/pantalla.png
       - name: Compilar
         run: >
           xcodebuild -project CarLetra.xcodeproj -scheme CarLetra -configuration Release -sdk iphoneos
