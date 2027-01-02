@@ -1,0 +1,6 @@
+CarLetra.xcodeproj/
+build/
+Payload/
+*.ipa
+Info.plist
+build-sim/
